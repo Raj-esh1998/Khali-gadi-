@@ -120,8 +120,7 @@ if(!pname.value||!pphone.value){alert('नाम और मोबाइल भ�
 passengers.push({name:pname.value,phone:pphone.value});
 save();alert('यात्री रजिस्ट्रेशन हो गया');
 }
-function searchRide(){
-let a=from.value.trim().toLowerCase(),b=to.value.trim().toLowerCase();
+function searchRide(){let a=from.value.trim().toLowerCase(),b=to.value.trim().toLowerCase();
 let found=owners.filter(o=>o.route.toLowerCase().includes(a)&&o.route.toLowerCase().includes(b)&&o.seats>=Number(seats.value));
 results.innerHTML=found.length?found.map(o=>'<div class="card"><b>'+o.vehicle+'</b><p>'+o.route+'</p><p>खाली सीटें: '+o.seats+'</p><p>किराया: ₹'+o.fare+'</p></div>').join(''):'अभी कोई मिलती-जुलती गाड़ी नहीं मिली।';
 }
@@ -140,7 +139,8 @@ adminData.innerHTML='<h3>मालिक: '+owners.length+'</h3><h3>यात्
 </body>
 <script type="module">
   // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  const firebaseConfig = {
   apiKey: "AIzaSyA-soposkhi3FNCk2OizgRXr8IQEeUnOfg",
   authDomain: "khali-gadi-f4576.firebaseapp.com",
   projectId: "khali-gadi-f4576",
