@@ -108,28 +108,57 @@ localStorage.setItem('owners',JSON.stringify(owners));
 localStorage.setItem('passengers',JSON.stringify(passengers));
 localStorage.setItem('bookings',JSON.stringify(bookings));
 }
-function registerOwner(){
+async function registerOwner(){
 if(!oname.value||!ophone.value||!vehicle.value||!number.value){
 alert('सभी जरूरी जानकारी भरें');return;
 }
-owners.push({name:oname.value,phone:ophone.value,vehicle:vehicle.value,number:number.value,route:route.value,seats:Number(available.value),fare:Number(fare.value)});
-save();alert('मालिक की जानकारी दर्ज हो गई');
+let data={name:oname.value,phone:ophone.value,vehicle:vehicle.value,number:number.value,route:route.value,seats:Number(available.value),fare:Number(fare.value)};
+try{
+await window.saveToCloud('owners',data);
+owners.push(data);
+save();
+alert('मालिक की जानकारी ऑनलाइन दर्ज हो गई');
+}catch(error){
+alert('जानकारी सेव नहीं हुई: '+error.message);
 }
-function registerPassenger(){
-if(!pname.value||!pphone.value){alert('नाम और मोबाइल भरें');return;}
-passengers.push({name:pname.value,phone:pphone.value});
-save();alert('यात्री रजिस्ट्रेशन हो गया');
 }
-function searchRide(){let a=from.value.trim().toLowerCase(),b=to.value.trim().toLowerCase();
-let found=owners.filter(o=>o.route.toLowerCase().includes(a)&&o.route.toLowerCase().includes(b)&&o.seats>=Number(seats.value));
+async function registerPassenger(){
+if(!pname.value||!pphone.value){
+alert('नाम और मोबाइल भरें');return;
+}
+let data={name:pname.value,phone:pphone.value};
+try{
+await window.saveToCloud('passengers',data);
+passengers.push(data);
+save();
+alert('यात्री रजिस्ट्रेशन ऑनलाइन हो गया');
+}catch(error){
+alert('रजिस्ट्रेशन नहीं हुआ: '+error.message);
+}
+}
+async function searchRide(){
+let a=from.value.trim().toLowerCase(),b=to.value.trim().toLowerCase();
+try{
+let found=await window.getCloudData('owners');
+found=found.filter(o=>o.route.toLowerCase().includes(a)&&o.route.toLowerCase().includes(b)&&o.seats>=Number(seats.value));
 results.innerHTML=found.length?found.map(o=>'<div class="card"><b>'+o.vehicle+'</b><p>'+o.route+'</p><p>खाली सीटें: '+o.seats+'</p><p>किराया: ₹'+o.fare+'</p></div>').join(''):'अभी कोई मिलती-जुलती गाड़ी नहीं मिली।';
+}catch(error){
+results.innerHTML='गाड़ियों की जानकारी नहीं मिल सकी: '+error.message;
 }
-function bookSeat(){
+}
+async function bookSeat(){
 if(!bname.value||!bphone.value||!bfrom.value||!bto.value){
 alert('सभी जानकारी भरें');return;
 }
-bookings.push({name:bname.value,phone:bphone.value,from:bfrom.value,to:bto.value,date:bdate.value,seats:bseats.value});
-save();alert('बुकिंग का अनुरोध दर्ज हो गया');
+let data={name:bname.value,phone:bphone.value,from:bfrom.value,to:bto.value,date:bdate.value,seats:bseats.value};
+try{
+await window.saveToCloud('bookings',data);
+bookings.push(data);
+save();
+alert('बुकिंग का अनुरोध ऑनलाइन दर्ज हो गया');
+}catch(error){
+alert('बुकिंग सेव नहीं हुई: '+error.message);
+}
 }
 function adminLogin(){
 if(adminpin.value!=='2468'){alert('गलत PIN');return;}
@@ -140,6 +169,7 @@ adminData.innerHTML='<h3>मालिक: '+owners.length+'</h3><h3>यात्
 <script type="module">
   // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";  
   const firebaseConfig = {
   apiKey: "AIzaSyA-soposkhi3FNCk2OizgRXr8IQEeUnOfg",
   authDomain: "khali-gadi-f4576.firebaseapp.com",
@@ -150,5 +180,13 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
   measurementId: "G-62VYHX58XM"
 };
   const app = initializeApp(firebaseConfig);
+  window.db = getFirestore(app);
+  window.saveToCloud = async function(name, data) {
+  return await addDoc(collection(window.db, name), data);
+};
+  window.getCloudData = async function(name) {
+  let snapshot = await getDocs(collection(window.db, name));
+  return snapshot.docs.map(doc => doc.data());
+};
 </script> 
 </html>
