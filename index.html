@@ -173,7 +173,8 @@ if(!bname.value||!bphone.value||!bfrom.value||!bto.value){
 alert('सभी जानकारी भरें');return;
 }
 let data={uid:window.auth.currentUser.uid,name:bname.value,phone:bphone.value,from:bfrom.value,to:bto.value,date:bdate.value,seats:bseats.value};
-await window.saveToCloud('bookings',data);
+try{
+  await window.saveToCloud('bookings',data);
 bookings.push(data);
 save();
 alert('बुकिंग का अनुरोध ऑनलाइन दर्ज हो गया');
