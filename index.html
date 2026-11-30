@@ -165,6 +165,10 @@ results.innerHTML='गाड़ियों की जानकारी नह�
 }
 }
 async function bookSeat(){
+  if (!window.auth || !window.auth.currentUser) {
+  alert('पहले मोबाइल OTP सत्यापित करें');
+  return;
+  }
 if(!bname.value||!bphone.value||!bfrom.value||!bto.value){
 alert('सभी जानकारी भरें');return;
 }
