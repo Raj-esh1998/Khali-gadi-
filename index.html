@@ -126,7 +126,7 @@ if (window.ownerVerifiedPhone !== ownerPhone) {
   alert('पहले मालिक का मोबाइल OTP सत्यापित करें');
   return;
 }
-  let data={name:oname.value,phone:ophone.value,vehicle:vehicle.value,number:number.value,route:route.value,seats:Number(available.value),fare:Number(fare.value)};
+  let data={uid:window.auth.currentUser.uid,name:oname.value,phone:ophone.value,vehicle:vehicle.value,number:number.value,route:route.value,seats:Number(available.value),fare:Number(fare.value)};
 try{
 await window.saveToCloud('owners',data);
 owners.push(data);
@@ -144,7 +144,7 @@ async function registerPassenger(){
 if(!pname.value||!pphone.value){
 alert('नाम और मोबाइल भरें');return;
 }
-let data={name:pname.value,phone:pphone.value};
+let data={uid:window.auth.currentUser.uid,name:pname.value,phone:pphone.value};
 try{
 await window.saveToCloud('passengers',data);
 passengers.push(data);
@@ -168,8 +168,7 @@ async function bookSeat(){
 if(!bname.value||!bphone.value||!bfrom.value||!bto.value){
 alert('सभी जानकारी भरें');return;
 }
-let data={name:bname.value,phone:bphone.value,from:bfrom.value,to:bto.value,date:bdate.value,seats:bseats.value};
-try{
+let data={uid:window.auth.currentUser.uid,name:bname.value,phone:bphone.value,from:bfrom.value,to:bto.value,date:bdate.value,seats:bseats.value};
 await window.saveToCloud('bookings',data);
 bookings.push(data);
 save();
