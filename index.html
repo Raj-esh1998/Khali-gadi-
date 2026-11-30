@@ -52,6 +52,10 @@ h2{color:#075b39}
 <h2>गाड़ी मालिक रजिस्ट्रेशन</h2>
 <input id="oname" placeholder="मालिक का नाम">
 <input id="ophone" placeholder="मोबाइल नंबर" type="tel">
+  <div id="owner-recaptcha-container"></div>
+<button onclick="sendOwnerOTP()">मालिक OTP भेजें</button>
+<input id="owner-otp" placeholder="OTP दर्ज करें" type="number">
+<button onclick="verifyOwnerOTP()">OTP सत्यापित करें</button>
 <input id="vehicle" placeholder="गाड़ी का नाम">
 <input id="number" placeholder="गाड़ी नंबर">
 <input id="route" placeholder="कहाँ से - कहाँ तक">
@@ -116,7 +120,13 @@ async function registerOwner(){
 if(!oname.value||!ophone.value||!vehicle.value||!number.value){
 alert('सभी जरूरी जानकारी भरें');return;
 }
-let data={name:oname.value,phone:ophone.value,vehicle:vehicle.value,number:number.value,route:route.value,seats:Number(available.value),fare:Number(fare.value)};
+let ownerPhone = ophone.value.trim();
+if (!ownerPhone.startsWith('+91')) ownerPhone = '+91' + ownerPhone;
+if (window.ownerVerifiedPhone !== ownerPhone) {
+  alert('पहले मालिक का मोबाइल OTP सत्यापित करें');
+  return;
+}
+  let data={name:oname.value,phone:ophone.value,vehicle:vehicle.value,number:number.value,route:route.value,seats:Number(available.value),fare:Number(fare.value)};
 try{
 await window.saveToCloud('owners',data);
 owners.push(data);
@@ -220,6 +230,48 @@ window.verifyOTP = async function() {
   try {
     await window.confirmationResult.confirm(otp);
     alert('मोबाइल नंबर सत्यापित हो गया');
+  } catch (error) {
+    alert('OTP गलत है या समाप्त हो गया है');
+  }
+};
+ window.ownerConfirmationResult = null;
+window.ownerRecaptchaVerifier = null;
+window.ownerVerifiedPhone = null;
+
+window.sendOwnerOTP = async function() {
+  let phone = document.getElementById('ophone').value.trim();
+  if (!phone) {
+    alert('मालिक का मोबाइल नंबर भरें');
+    return;
+  }
+  if (!phone.startsWith('+91')) phone = '+91' + phone;
+
+  try {
+    if (!window.ownerRecaptchaVerifier) {
+      window.ownerRecaptchaVerifier = new RecaptchaVerifier(
+        auth, 'owner-recaptcha-container', {}
+      );
+    }
+    window.ownerConfirmationResult =
+      await signInWithPhoneNumber(auth, phone, window.ownerRecaptchaVerifier);
+    alert('मालिक का OTP भेज दिया गया है');
+  } catch (error) {
+    alert('OTP नहीं भेजा गया: ' + error.message);
+  }
+};
+
+window.verifyOwnerOTP = async function() {
+  let otp = document.getElementById('owner-otp').value.trim();
+
+  if (!otp || !window.ownerConfirmationResult) {
+    alert('पहले OTP भेजें और OTP भरें');
+    return;
+  }
+
+  try {
+    let result = await window.ownerConfirmationResult.confirm(otp);
+    window.ownerVerifiedPhone = result.user.phoneNumber;
+    alert('मालिक का मोबाइल सत्यापित हो गया');
   } catch (error) {
     alert('OTP गलत है या समाप्त हो गया है');
   }
