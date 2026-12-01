@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -6,287 +5,262 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khali Gadi</title>
 <style>
-body{margin:0;font-family:Arial;background:#f1f5f9;color:#222}
-header{background:#075b39;color:white;text-align:center;padding:22px}
-header h1{margin:0}
-nav{display:flex;flex-wrap:wrap;justify-content:center;background:#06452d}
-nav button{width:auto;margin:6px;padding:10px;background:white;color:#075b39}
-main{max-width:650px;margin:20px auto;padding:12px}
-.card{background:white;padding:18px;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 8px #ddd}
-input,select{width:100%;padding:12px;margin:7px 0;box-sizing:border-box;border:1px solid #bbb;border-radius:6px}
-button{padding:12px;background:#087b49;color:white;border:0;border-radius:6px;cursor:pointer}
-h2{color:#075b39}
-.hidden{display:none}
+:root{--green:#075b39;--green2:#087b49;--gold:#ffc928;--bg:#f1f5f9}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#222}
+header{background:linear-gradient(120deg,#06452d,#0b8a50);color:white;text-align:center;padding:20px 12px}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:27px;font-weight:800}
+.logo-mark{width:48px;height:48px;border-radius:14px;background:var(--gold);display:grid;place-items:center;color:#06452d;font-size:27px;box-shadow:0 3px 8px #00351f66}
+header p{margin:7px 0 0}
+nav{display:flex;flex-wrap:wrap;justify-content:center;background:#06452d;padding:5px}
+nav button{width:auto;margin:4px;padding:10px 12px;background:white;color:#075b39}
+main{max-width:720px;margin:18px auto;padding:10px}
+.card{background:white;padding:17px;border-radius:13px;margin-bottom:15px;box-shadow:0 2px 8px #00000012}
+input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #bbb;border-radius:7px;font-size:16px}
+button{padding:12px;background:var(--green2);color:white;border:0;border-radius:7px;cursor:pointer;font-size:15px}
+button.secondary{background:#52616b}
+button.danger{background:#b42318}
+button:disabled{opacity:.55}
+h2{color:var(--green);margin-top:0}
+.hidden{display:none!important}
+.item{border:1px solid #d9e2dc;border-radius:9px;padding:12px;margin:10px 0}
+.status{font-weight:bold;color:#075b39}
+.small{font-size:13px;color:#58635d}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.actions button{flex:1}
+.notice{background:#fff7d6;border-left:4px solid #e0a800;padding:10px;border-radius:5px}
+footer{text-align:center;padding:20px;color:#52616b}
 </style>
 </head>
 <body>
 <header>
-<h1>🚗 Khali Gadi</h1>
-<p>खाली सीट खोजें और यात्रा बुक करें</p>
-<p>Find Empty Seats & Book Your Ride</p>
+  <div class="logo"><span class="logo-mark">🚗</span><span>Khali Gadi</span></div>
+  <p>खाली सीट खोजें और यात्रा बुक करें</p>
+  <p>Find Empty Seats &amp; Book Your Ride</p>
 </header>
 <nav>
-<button onclick="show('home')">Home</button>
-<button onclick="show('owner')">मालिक रजिस्ट्रेशन</button>
-<button onclick="show('passenger')">यात्री रजिस्ट्रेशन</button>
-<button onclick="show('booking')">सीट बुकिंग</button>
-<button onclick="show('admin')">Admin</button>
+  <button onclick="show('home')">Home</button>
+  <button onclick="show('owner')">मालिक रजिस्ट्रेशन</button>
+  <button onclick="show('passenger')">यात्री रजिस्ट्रेशन</button>
+  <button onclick="show('booking')">सीट बुकिंग</button>
+  <button onclick="show('ownerBookings');loadOwnerBookings()">मालिक की बुकिंग</button>
+  <button onclick="show('myBookings');loadMyBookings()">मेरी बुकिंग</button>
+  <button onclick="show('admin')">Admin</button>
 </nav>
 <main>
 <section id="home" class="card">
-<h2>यात्रा खोजें | Find a Ride</h2>
-<input id="from" placeholder="कहाँ से | From">
-<input id="to" placeholder="कहाँ तक | To">
-<input id="date" type="date">
-<select id="seats">
-<option value="1">1 सीट</option>
-<option value="2">2 सीट</option>
-<option value="3">3 सीट</option>
-<option value="4">4 सीट</option>
-</select>
-<button onclick="searchRide()">गाड़ी खोजें</button>
-<div id="results"></div>
+  <h2>यात्रा खोजें | Find a Ride</h2>
+  <input id="from" placeholder="कहाँ से | From">
+  <input id="to" placeholder="कहाँ तक | To">
+  <input id="date" type="date">
+  <select id="seats"><option value="1">1 सीट</option><option value="2">2 सीट</option><option value="3">3 सीट</option><option value="4">4 सीट</option></select>
+  <button onclick="searchRide()">गाड़ी खोजें</button>
+  <div id="results"></div>
 </section>
 
 <section id="owner" class="card hidden">
-<h2>गाड़ी मालिक रजिस्ट्रेशन</h2>
-<input id="oname" placeholder="मालिक का नाम">
-<input id="ophone" placeholder="मोबाइल नंबर" type="tel">
+  <h2>गाड़ी मालिक रजिस्ट्रेशन</h2>
+  <input id="oname" placeholder="मालिक का नाम">
+  <input id="ophone" placeholder="मोबाइल नंबर" type="tel">
   <div id="owner-recaptcha-container"></div>
-<button onclick="sendOwnerOTP()">मालिक OTP भेजें</button>
-<input id="owner-otp" placeholder="OTP दर्ज करें" type="number">
-<button onclick="verifyOwnerOTP()">OTP सत्यापित करें</button>
-<input id="vehicle" placeholder="गाड़ी का नाम">
-<input id="number" placeholder="गाड़ी नंबर">
-<input id="route" placeholder="कहाँ से - कहाँ तक">
-<input id="available" type="number" placeholder="खाली सीटें">
-<input id="fare" type="number" placeholder="प्रति सीट किराया ₹">
-<button onclick="registerOwner()">रजिस्टर करें</button>
+  <button onclick="sendOwnerOTP()">मालिक OTP भेजें</button>
+  <input id="owner-otp" placeholder="OTP दर्ज करें" inputmode="numeric">
+  <button onclick="verifyOwnerOTP()">OTP सत्यापित करें</button>
+  <input id="vehicle" placeholder="गाड़ी का नाम">
+  <input id="number" placeholder="गाड़ी नंबर">
+  <input id="route" placeholder="कहाँ से - कहाँ तक">
+  <input id="available" type="number" min="1" placeholder="खाली सीटें">
+  <input id="fare" type="number" min="0" placeholder="प्रति सीट किराया ₹">
+  <button onclick="registerOwner()">रजिस्टर करें</button>
+  <p id="ownerMsg" class="small"></p>
 </section>
 
 <section id="passenger" class="card hidden">
-<h2>यात्री रजिस्ट्रेशन</h2>
-<input id="pname" placeholder="यात्री का नाम">
-<input id="pphone" placeholder="मोबाइल नंबर" type="tel">
+  <h2>यात्री रजिस्ट्रेशन</h2>
+  <input id="pname" placeholder="यात्री का नाम">
+  <input id="pphone" placeholder="मोबाइल नंबर" type="tel">
   <div id="recaptcha-container"></div>
-<button onclick="sendOTP()">OTP भेजें</button>
-<input id="otp" placeholder="OTP दर्ज करें" type="number">
-<button onclick="verifyOTP()">OTP सत्यापित करें</button>
-<button onclick="registerPassenger()">रजिस्टर करें</button>
+  <button onclick="sendOTP()">OTP भेजें</button>
+  <input id="otp" placeholder="OTP दर्ज करें" inputmode="numeric">
+  <button onclick="verifyOTP()">OTP सत्यापित करें</button>
+  <button onclick="registerPassenger()">रजिस्टर करें</button>
+  <p id="passengerMsg" class="small"></p>
 </section>
 
 <section id="booking" class="card hidden">
-<h2>सीट बुकिंग</h2>
-<input id="bname" placeholder="यात्री का नाम">
-<input id="bphone" placeholder="मोबाइल नंबर">
-<input id="bfrom" placeholder="कहाँ से">
-<input id="bto" placeholder="कहाँ तक">
-<input id="bdate" type="date">
-<select id="bseats">
-<option value="1">1 सीट</option>
-<option value="2">2 सीट</option>
-<option value="3">3 सीट</option>
-<option value="4">4 सीट</option>
-</select>
-<button onclick="bookSeat()">बुकिंग करें</button>
+  <h2>सीट बुकिंग</h2>
+  <p class="notice">पहले Home से गाड़ी खोजकर उस गाड़ी का “बुक करें” बटन दबाएँ।</p>
+  <p id="selectedRide">अभी कोई गाड़ी चुनी नहीं गई है।</p>
+  <input id="bname" placeholder="यात्री का नाम">
+  <input id="bphone" placeholder="मोबाइल नंबर">
+  <input id="bfrom" placeholder="कहाँ से">
+  <input id="bto" placeholder="कहाँ तक">
+  <input id="bdate" type="date">
+  <select id="bseats"><option value="1">1 सीट</option><option value="2">2 सीट</option><option value="3">3 सीट</option><option value="4">4 सीट</option></select>
+  <button onclick="bookSeat()">बुकिंग अनुरोध भेजें</button>
+</section>
+
+<section id="ownerBookings" class="card hidden">
+  <h2>मेरी गाड़ियों की बुकिंग</h2>
+  <p class="small">मालिक के रूप में OTP से लॉगिन होना जरूरी है।</p>
+  <button onclick="loadOwnerBookings()">बुकिंग रीफ्रेश करें</button>
+  <div id="ownerBookingList"></div>
+</section>
+
+<section id="myBookings" class="card hidden">
+  <h2>मेरी बुकिंग का स्टेटस</h2>
+  <button onclick="loadMyBookings()">स्टेटस रीफ्रेश करें</button>
+  <div id="myBookingList"></div>
 </section>
 
 <section id="admin" class="card hidden">
-<h2>Admin Panel</h2>
-<p>यह शुरुआती डेमो पैनल है।</p>
-<input id="adminpin" type="password" placeholder="Admin PIN">
-<button onclick="adminLogin()">लॉगिन</button>
-<div id="adminData"></div>
+  <h2>Admin Panel</h2>
+  <p class="notice">यह PIN वाला शुरुआती डेमो पैनल है। केवल PIN से सुरक्षित वास्तविक Admin access नहीं बनता। वास्तविक Admin सुरक्षा बाद में Firebase Admin/Custom Claims से करनी होगी।</p>
+  <input id="adminpin" type="password" placeholder="Admin PIN">
+  <button onclick="adminLogin()">लॉगिन</button>
+  <div id="adminData"></div>
 </section>
 </main>
-<footer style="text-align:center;padding:20px">
-Khali Gadi © 2026 | Uttar Pradesh
-</footer>
-<script>
-let owners=JSON.parse(localStorage.getItem('owners')||'[]');
-let passengers=JSON.parse(localStorage.getItem('passengers')||'[]');
-let bookings=JSON.parse(localStorage.getItem('bookings')||'[]');
+<footer>Khali Gadi © 2026 | Uttar Pradesh</footer>
 
-function show(id){
-document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
-}
-function save(){
-localStorage.setItem('owners',JSON.stringify(owners));
-localStorage.setItem('passengers',JSON.stringify(passengers));
-localStorage.setItem('bookings',JSON.stringify(bookings));
-}
-async function registerOwner(){
-if(!oname.value||!ophone.value||!vehicle.value||!number.value){
-alert('सभी जरूरी जानकारी भरें');return;
-}
-let ownerPhone = ophone.value.trim();
-if (!ownerPhone.startsWith('+91')) ownerPhone = '+91' + ownerPhone;
-if (window.ownerVerifiedPhone !== ownerPhone) {
-  alert('पहले मालिक का मोबाइल OTP सत्यापित करें');
-  return;
-}
-  let data={uid:window.auth.currentUser.uid,name:oname.value,phone:ophone.value,vehicle:vehicle.value,number:number.value,route:route.value,seats:Number(available.value),fare:Number(fare.value)};
-try{
-await window.saveToCloud('owners',data);
-owners.push(data);
-save();
-alert('मालिक की जानकारी ऑनलाइन दर्ज हो गई');
-}catch(error){
-alert('जानकारी सेव नहीं हुई: '+error.message);
-}
-}
-async function registerPassenger(){
-  if (!window.auth || !window.auth.currentUser) {
-  alert('पहले मोबाइल OTP सत्यापित करें');
-  return;
-  }
-if(!pname.value||!pphone.value){
-alert('नाम और मोबाइल भरें');return;
-}
-let data={uid:window.auth.currentUser.uid,name:pname.value,phone:pphone.value};
-try{
-await window.saveToCloud('passengers',data);
-passengers.push(data);
-save();
-alert('यात्री रजिस्ट्रेशन ऑनलाइन हो गया');
-}catch(error){
-alert('रजिस्ट्रेशन नहीं हुआ: '+error.message);
-}
-}
-async function searchRide(){
-let a=from.value.trim().toLowerCase(),b=to.value.trim().toLowerCase();
-try{
-let found=await window.getCloudData('owners');
-found=found.filter(o=>o.route.toLowerCase().includes(a)&&o.route.toLowerCase().includes(b)&&o.seats>=Number(seats.value));
-results.innerHTML=found.length?found.map(o=>'<div class="card"><b>'+o.vehicle+'</b><p>'+o.route+'</p><p>खाली सीटें: '+o.seats+'</p><p>किराया: ₹'+o.fare+'</p></div>').join(''):'अभी कोई मिलती-जुलती गाड़ी नहीं मिली।';
-}catch(error){
-results.innerHTML='गाड़ियों की जानकारी नहीं मिल सकी: '+error.message;
-}
-}
-async function bookSeat(){
-  if (!window.auth || !window.auth.currentUser) {
-  alert('पहले मोबाइल OTP सत्यापित करें');
-  return;
-  }
-if(!bname.value||!bphone.value||!bfrom.value||!bto.value){
-alert('सभी जानकारी भरें');return;
-}
-let data={uid:window.auth.currentUser.uid,name:bname.value,phone:bphone.value,from:bfrom.value,to:bto.value,date:bdate.value,seats:bseats.value};
-try{
-  await window.saveToCloud('bookings',data);
-bookings.push(data);
-save();
-alert('बुकिंग का अनुरोध ऑनलाइन दर्ज हो गया');
-}catch(error){
-alert('बुकिंग सेव नहीं हुई: '+error.message);
-}
-}
-function adminLogin(){
-if(adminpin.value!=='2468'){alert('गलत PIN');return;}
-adminData.innerHTML='<h3>मालिक: '+owners.length+'</h3><h3>यात्री: '+passengers.length+'</h3><h3>बुकिंग: '+bookings.length+'</h3>'+bookings.map(b=>'<p>'+b.name+' - '+b.from+' से '+b.to+' - '+b.seats+' सीट</p>').join('');
-}
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,addDoc,getDocs,query,where,doc,documentId,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,RecaptchaVerifier,signInWithPhoneNumber} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyA-soposkhi3FNCk2OizgRXr8IQEeUnOfg",
+ authDomain:"khali-gadi-f4576.firebaseapp.com",
+ projectId:"khali-gadi-f4576",
+ storageBucket:"khali-gadi-f4576.firebasestorage.app",
+ messagingSenderId:"115931147852",
+ appId:"1:115931147852:web:4fb702dc4f30896e580ee9",
+ measurementId:"G-62VYHX58XM"
+};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+window.auth=auth;
+
+let ownerConfirmation=null, passengerConfirmation=null;
+let ownerVerifiedPhone=null, passengerVerifiedPhone=null;
+let selectedVehicle=null;
+let ownerVerifier=null, passengerVerifier=null;
+
+const $=id=>document.getElementById(id);
+window.show=id=>{
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ $(id).classList.remove("hidden");
+ window.scrollTo({top:0,behavior:"smooth"});
+};
+function normalPhone(raw){let p=raw.trim().replace(/\s+/g,"");return p.startsWith("+91")?p:"+91"+p;}
+function currentUser(){if(!auth.currentUser){alert("पहले मोबाइल OTP सत्यापित करें");return null;}return auth.currentUser;}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+window.sendOwnerOTP=async()=>{
+ const phone=$("ophone").value.trim();if(!phone){alert("मालिक का मोबाइल नंबर भरें");return;}
+ try{
+  if(!ownerVerifier)ownerVerifier=new RecaptchaVerifier(auth,"owner-recaptcha-container",{});
+  ownerConfirmation=await signInWithPhoneNumber(auth,normalPhone(phone),ownerVerifier);
+  alert("मालिक का OTP भेज दिया गया है");
+ }catch(e){alert("OTP नहीं भेजा गया: "+e.message);if(ownerVerifier){ownerVerifier.clear();ownerVerifier=null;}}
+};
+window.verifyOwnerOTP=async()=>{
+ const code=$("owner-otp").value.trim();if(!code||!ownerConfirmation){alert("पहले OTP भेजें और OTP भरें");return;}
+ try{const result=await ownerConfirmation.confirm(code);ownerVerifiedPhone=result.user.phoneNumber;alert("मालिक का मोबाइल सत्यापित हो गया");}
+ catch(e){alert("OTP गलत है या समाप्त हो गया है");}
+};
+window.sendOTP=async()=>{
+ const phone=$("pphone").value.trim();if(!phone){alert("यात्री का मोबाइल नंबर भरें");return;}
+ try{
+  if(!passengerVerifier)passengerVerifier=new RecaptchaVerifier(auth,"recaptcha-container",{});
+  passengerConfirmation=await signInWithPhoneNumber(auth,normalPhone(phone),passengerVerifier);
+  alert("यात्री का OTP भेज दिया गया है");
+ }catch(e){alert("OTP नहीं भेजा गया: "+e.message);if(passengerVerifier){passengerVerifier.clear();passengerVerifier=null;}}
+};
+window.verifyOTP=async()=>{
+ const code=$("otp").value.trim();if(!code||!passengerConfirmation){alert("पहले OTP भेजें और OTP भरें");return;}
+ try{const result=await passengerConfirmation.confirm(code);passengerVerifiedPhone=result.user.phoneNumber;alert("यात्री का मोबाइल सत्यापित हो गया");}
+ catch(e){alert("OTP गलत है या समाप्त हो गया है");}
+};
+
+window.registerOwner=async()=>{
+ const user=currentUser();if(!user)return;
+ const phone=normalPhone($("ophone").value);
+ if(!ownerVerifiedPhone||ownerVerifiedPhone!==phone){alert("पहले मालिक का मोबाइल OTP सत्यापित करें");return;}
+ if(!$("oname").value.trim()||!$("vehicle").value.trim()||!$("number").value.trim()||!$("route").value.trim()||!$("available").value){alert("सभी जरूरी जानकारी भरें");return;}
+ const data={uid:user.uid,name:$("oname").value.trim(),phone:phone,vehicle:$("vehicle").value.trim(),number:$("number").value.trim(),route:$("route").value.trim(),seats:Number($("available").value),fare:Number($("fare").value||0),createdAt:serverTimestamp()};
+ try{await addDoc(collection(db,"owners"),data);$("ownerMsg").textContent="मालिक की जानकारी ऑनलाइन सेव हो गई।";alert("मालिक रजिस्ट्रेशन सफल हुआ");}
+ catch(e){alert("रजिस्ट्रेशन नहीं हुआ: "+e.message);}
+};
+window.registerPassenger=async()=>{
+ const user=currentUser();if(!user)return;
+ const phone=normalPhone($("pphone").value);
+ if(!passengerVerifiedPhone||passengerVerifiedPhone!==phone){alert("पहले यात्री का मोबाइल OTP सत्यापित करें");return;}
+ if(!$("pname").value.trim()){alert("यात्री का नाम भरें");return;}
+ try{await addDoc(collection(db,"passengers"),{uid:user.uid,name:$("pname").value.trim(),phone:phone,createdAt:serverTimestamp()});$("passengerMsg").textContent="यात्री रजिस्ट्रेशन ऑनलाइन सेव हो गया।";alert("यात्री रजिस्ट्रेशन सफल हुआ");}
+ catch(e){alert("रजिस्ट्रेशन नहीं हुआ: "+e.message);}
+};
+
+window.searchRide=async()=>{
+ const a=$("from").value.trim().toLowerCase(),b=$("to").value.trim().toLowerCase(),need=Number($("seats").value);
+ if(!a||!b){alert("कहाँ से और कहाँ तक भरें");return;}
+ $("results").textContent="गाड़ियाँ खोजी जा रही हैं...";
+ try{
+  const snap=await getDocs(collection(db,"owners"));
+  const matches=snap.docs.map(d=>({id:d.id,...d.data()})).filter(o=>(o.route||"").toLowerCase().includes(a)&&(o.route||"").toLowerCase().includes(b)&&Number(o.seats)>=need);
+  $("results").innerHTML=matches.length?matches.map(o=>`<div class="item"><b>${escapeHtml(o.vehicle)}</b><p>${escapeHtml(o.route)}</p><p>खाली सीटें: ${Number(o.seats)||0} | किराया: ₹${Number(o.fare)||0} प्रति सीट</p><button onclick="chooseRide('${o.id}')">इस गाड़ी को बुक करें</button></div>`).join(""):"अभी कोई मिलती-जुलती गाड़ी नहीं मिली।";
+ }catch(e){$("results").textContent="गाड़ियों की जानकारी नहीं मिल सकी: "+e.message;}
+};
+window.chooseRide=async id=>{
+ try{
+  const snap=await getDocs(query(collection(db,"owners"),where(documentId(),"==",id)));
+  if(snap.empty){alert("यह गाड़ी अब उपलब्ध नहीं है");return;}
+  const d=snap.docs[0];selectedVehicle={id:d.id,...d.data()};
+  $("selectedRide").textContent=selectedVehicle.vehicle+" — "+selectedVehicle.route;
+  $("bfrom").value=$("from").value;$("bto").value=$("to").value;$("bdate").value=$("date").value;$("bseats").value=$("seats").value;
+  show("booking");
+ }catch(e){alert("गाड़ी चुनने में समस्या: "+e.message);}
+};
+window.bookSeat=async()=>{
+ const user=currentUser();if(!user)return;
+ if(!selectedVehicle){alert("पहले Home से गाड़ी चुनें");return;}
+ if(!$("bname").value.trim()||!$("bphone").value.trim()||!$("bfrom").value.trim()||!$("bto").value.trim()){alert("सभी जानकारी भरें");return;}
+ const requested=Number($("bseats").value);
+ if(requested<1||requested>Number(selectedVehicle.seats)){alert("उपलब्ध सीटों की संख्या सही नहीं है");return;}
+ const data={uid:user.uid,ownerUid:selectedVehicle.uid,ownerId:selectedVehicle.id,vehicle:selectedVehicle.vehicle,vehicleNumber:selectedVehicle.number,name:$("bname").value.trim(),phone:$("bphone").value.trim(),from:$("bfrom").value.trim(),to:$("bto").value.trim(),date:$("bdate").value,seats:requested,status:"pending",createdAt:serverTimestamp()};
+ try{await addDoc(collection(db,"bookings"),data);alert("बुकिंग अनुरोध भेज दिया गया है");selectedVehicle=null;$("selectedRide").textContent="अभी कोई गाड़ी चुनी नहीं गई है।";show("myBookings");loadMyBookings();}
+ catch(e){alert("बुकिंग सेव नहीं हुई: "+e.message);}
+};
+
+window.loadOwnerBookings=async()=>{
+ const user=currentUser();if(!user)return;
+ $("ownerBookingList").textContent="बुकिंग लोड हो रही हैं...";
+ try{
+  const snap=await getDocs(query(collection(db,"bookings"),where("ownerUid","==",user.uid)));
+  if(snap.empty){$("ownerBookingList").textContent="अभी आपकी गाड़ी की कोई बुकिंग नहीं है।";return;}
+  $("ownerBookingList").innerHTML=snap.docs.map(d=>{const b=d.data();return `<div class="item"><b>${escapeHtml(b.name)}</b><p>${escapeHtml(b.from)} से ${escapeHtml(b.to)} | ${b.seats} सीट</p><p>गाड़ी: ${escapeHtml(b.vehicle)} (${escapeHtml(b.vehicleNumber)})</p><p>मोबाइल: ${escapeHtml(b.phone)}</p><p class="status">स्थिति: ${escapeHtml(b.status||"pending")}</p>${b.status==="pending"?`<div class="actions"><button onclick="setBookingStatus('${d.id}','accepted')">Accept</button><button class="danger" onclick="setBookingStatus('${d.id}','cancelled')">Cancel</button></div>`:""}</div>`;}).join("");
+ }catch(e){$("ownerBookingList").textContent="बुकिंग नहीं खुल सकीं: "+e.message;}
+};
+window.setBookingStatus=async(id,status)=>{
+ const user=currentUser();if(!user)return;
+ if(!confirm(status==="accepted"?"क्या आप यह बुकिंग स्वीकार करना चाहते हैं?":"क्या आप यह बुकिंग रद्द करना चाहते हैं?"))return;
+ try{await updateDoc(doc(db,"bookings",id),{status:status,statusBy:user.uid,updatedAt:serverTimestamp()});alert("बुकिंग की स्थिति अपडेट हो गई");loadOwnerBookings();}
+ catch(e){alert("स्थिति अपडेट नहीं हुई: "+e.message);}
+};
+window.loadMyBookings=async()=>{
+ const user=currentUser();if(!user)return;
+ $("myBookingList").textContent="आपकी बुकिंग लोड हो रही हैं...";
+ try{
+  const snap=await getDocs(query(collection(db,"bookings"),where("uid","==",user.uid)));
+  if(snap.empty){$("myBookingList").textContent="आपकी कोई बुकिंग नहीं मिली।";return;}
+  $("myBookingList").innerHTML=snap.docs.map(d=>{const b=d.data();return `<div class="item"><b>${escapeHtml(b.vehicle||"गाड़ी")}</b><p>${escapeHtml(b.from)} से ${escapeHtml(b.to)} | ${b.seats} सीट</p><p>गाड़ी नंबर: ${escapeHtml(b.vehicleNumber)}</p><p class="status">बुकिंग स्टेटस: ${escapeHtml(b.status||"pending")}</p></div>`;}).join("");
+ }catch(e){$("myBookingList").textContent="स्टेटस नहीं दिखा: "+e.message;}
+};
+window.adminLogin=()=>{
+ if($("adminpin").value!=="2468"){alert("गलत PIN");return;}
+ $("adminData").innerHTML="<p>Admin PIN स्वीकार हुआ। यह अभी शुरुआती डेमो लॉगिन है; असली Admin सुरक्षा अलग से सेट करनी होगी।</p>";
+};
 </script>
 </body>
-<script type="module">
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-  import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  const firebaseConfig = {
-  apiKey: "AIzaSyA-soposkhi3FNCk2OizgRXr8IQEeUnOfg",
-  authDomain: "khali-gadi-f4576.firebaseapp.com",
-  projectId: "khali-gadi-f4576",
-  storageBucket: "khali-gadi-f4576.firebasestorage.app",
-  messagingSenderId: "115931147852",
-  appId: "1:115931147852:web:4fb702dc4f30896e580ee9",
-  measurementId: "G-62VYHX58XM"
-};
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  window.auth = auth;
-  window.confirmationResult = null;
-  window.recaptchaVerifier = null;
-
-window.sendOTP = async function() {
-  let phone = document.getElementById('pphone').value.trim();
-  if (!phone) {
-    alert('मोबाइल नंबर भरें');
-    return;
-  }
-  if (!phone.startsWith('+91')) phone = '+91' + phone;
-
-  try {
-    window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {});
-    window.confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
-    alert('OTP भेज दिया गया है');
-  } catch (error) {
-    alert('OTP नहीं भेजा गया: ' + error.message);
-  }
-};
-
-window.verifyOTP = async function() {
-  let otp = document.getElementById('otp').value.trim();
-  if (!otp || !window.confirmationResult) {
-    alert('पहले OTP भेजें और OTP भरें');
-    return;
-  }
-  try {
-    await window.confirmationResult.confirm(otp);
-    alert('मोबाइल नंबर सत्यापित हो गया');
-  } catch (error) {
-    alert('OTP गलत है या समाप्त हो गया है');
-  }
-};
- window.ownerConfirmationResult = null;
-window.ownerRecaptchaVerifier = null;
-window.ownerVerifiedPhone = null;
-
-window.sendOwnerOTP = async function() {
-  let phone = document.getElementById('ophone').value.trim();
-  if (!phone) {
-    alert('मालिक का मोबाइल नंबर भरें');
-    return;
-  }
-  if (!phone.startsWith('+91')) phone = '+91' + phone;
-
-  try {
-    if (!window.ownerRecaptchaVerifier) {
-      window.ownerRecaptchaVerifier = new RecaptchaVerifier(
-        auth, 'owner-recaptcha-container', {}
-      );
-    }
-    window.ownerConfirmationResult =
-      await signInWithPhoneNumber(auth, phone, window.ownerRecaptchaVerifier);
-    alert('मालिक का OTP भेज दिया गया है');
-  } catch (error) {
-    alert('OTP नहीं भेजा गया: ' + error.message);
-  }
-};
-
-window.verifyOwnerOTP = async function() {
-  let otp = document.getElementById('owner-otp').value.trim();
-
-  if (!otp || !window.ownerConfirmationResult) {
-    alert('पहले OTP भेजें और OTP भरें');
-    return;
-  }
-
-  try {
-    let result = await window.ownerConfirmationResult.confirm(otp);
-    window.ownerVerifiedPhone = result.user.phoneNumber;
-    alert('मालिक का मोबाइल सत्यापित हो गया');
-  } catch (error) {
-    alert('OTP गलत है या समाप्त हो गया है');
-  }
-};
-  window.db = getFirestore(app);
-  window.saveToCloud = async function(name, data) {
-  return await addDoc(collection(window.db, name), data);
-};
-  window.getCloudData = async function(name) {
-  let snapshot = await getDocs(collection(window.db, name));
-  return snapshot.docs.map(doc => doc.data());
-};
-</script> 
 </html>
