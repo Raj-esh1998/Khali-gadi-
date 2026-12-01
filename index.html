@@ -53,7 +53,12 @@ footer{text-align:center;padding:20px;color:#52616b}
   <input id="from" placeholder="कहाँ से | From">
   <input id="to" placeholder="कहाँ तक | To">
   <input id="date" type="date">
-  <select id="seats"><option value="1">1 सीट</option><option value="2">2 सीट</option><option value="3">3 सीट</option><option value="4">4 सीट</option></select>
+  <select id="seats">
+    <option value="1">1 सीट</option>
+    <option value="2">2 सीट</option>
+    <option value="3">3 सीट</option>
+    <option value="4">4 सीट</option>
+  </select>
   <button onclick="searchRide()">गाड़ी खोजें</button>
   <div id="results"></div>
 </section>
@@ -96,7 +101,12 @@ footer{text-align:center;padding:20px;color:#52616b}
   <input id="bfrom" placeholder="कहाँ से">
   <input id="bto" placeholder="कहाँ तक">
   <input id="bdate" type="date">
-  <select id="bseats"><option value="1">1 सीट</option><option value="2">2 सीट</option><option value="3">3 सीट</option><option value="4">4 सीट</option></select>
+  <select id="bseats">
+    <option value="1">1 सीट</option>
+    <option value="2">2 सीट</option>
+    <option value="3">3 सीट</option>
+    <option value="4">4 सीट</option>
+  </select>
   <button onclick="bookSeat()">बुकिंग अनुरोध भेजें</button>
 </section>
 
@@ -115,7 +125,7 @@ footer{text-align:center;padding:20px;color:#52616b}
 
 <section id="admin" class="card hidden">
   <h2>Admin Panel</h2>
-  <p class="notice">यह PIN वाला शुरुआती डेमो पैनल है। केवल PIN से सुरक्षित वास्तविक Admin access नहीं बनता। वास्तविक Admin सुरक्षा बाद में Firebase Admin/Custom Claims से करनी होगी।</p>
+  <p class="notice">यह PIN वाला शुरुआती डेमो पैनल है। केवल PIN से सुरक्षित वास्तविक Admin access नहीं बनता। वास्तविक Admin सुरक्षा अलग से करनी होगी।</p>
   <input id="adminpin" type="password" placeholder="Admin PIN">
   <button onclick="adminLogin()">लॉगिन</button>
   <div id="adminData"></div>
@@ -125,7 +135,7 @@ footer{text-align:center;padding:20px;color:#52616b}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,addDoc,getDocs,query,where,doc,documentId,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,addDoc,getDocs,query,where,doc,documentId,updateDoc,serverTimestamp,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getAuth,RecaptchaVerifier,signInWithPhoneNumber} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig={
@@ -209,16 +219,18 @@ window.searchRide=async()=>{
  try{
   const snap=await getDocs(collection(db,"owners"));
   const matches=snap.docs.map(d=>({id:d.id,...d.data()})).filter(o=>(o.route||"").toLowerCase().includes(a)&&(o.route||"").toLowerCase().includes(b)&&Number(o.seats)>=need);
-  $("results").innerHTML=matches.length?matches.map(o=>`<div class="item"><b>${escapeHtml(o.vehicle)}</b><p>${escapeHtml(o.route)}</p><p>खाली सीटें: ${Number(o.seats)||0} | किराया: ₹${Number(o.fare)||0} प्रति सीट</p><button onclick="chooseRide('${o.id}')">इस गाड़ी को बुक करें</button></div>`).join(""):"अभी कोई मिलती-जुलती गाड़ी नहीं मिली।";
+  $("results").innerHTML=matches.length?matches.map(o=>`<div class="item"><b>${escapeHtml(o.vehicle)}</b><p>${escapeHtml(o.route)}</p><p>गाड़ी नंबर: ${escapeHtml(o.number||"उपलब्ध नहीं")} </p><p>खाली सीटें: ${Number(o.seats)||0} | किराया: ₹${Number(o.fare)||0} प्रति सीट</p><button onclick="chooseRide('${o.id}')">इस गाड़ी को बुक करें</button></div>`).join(""):"अभी कोई मिलती-जुलती गाड़ी नहीं मिली।";
  }catch(e){$("results").textContent="गाड़ियों की जानकारी नहीं मिल सकी: "+e.message;}
 };
 window.chooseRide=async id=>{
  try{
-  const snap=await getDocs(query(collection(db,"owners"),where(documentId(),"==",id)));
-  if(snap.empty){alert("यह गाड़ी अब उपलब्ध नहीं है");return;}
-  const d=snap.docs[0];selectedVehicle={id:d.id,...d.data()};
-  $("selectedRide").textContent=selectedVehicle.vehicle+" — "+selectedVehicle.route;
+  const rideRef=doc(db,"owners",id);
+  const rideSnap=await getDocs(query(collection(db,"owners"),where(documentId(),"==",id)));
+  if(rideSnap.empty){alert("यह गाड़ी अब उपलब्ध नहीं है");return;}
+  const d=rideSnap.docs[0];selectedVehicle={id:d.id,...d.data()};
+  $("selectedRide").textContent=selectedVehicle.vehicle+" ("+(selectedVehicle.number||"गाड़ी नंबर उपलब्ध नहीं")+") — "+selectedVehicle.route+" | अभी खाली सीटें: "+Number(selectedVehicle.seats||0);
   $("bfrom").value=$("from").value;$("bto").value=$("to").value;$("bdate").value=$("date").value;$("bseats").value=$("seats").value;
+  $("bseats").querySelectorAll("option").forEach(opt=>{opt.disabled=Number(opt.value)>Number(selectedVehicle.seats||0);});
   show("booking");
  }catch(e){alert("गाड़ी चुनने में समस्या: "+e.message);}
 };
@@ -228,8 +240,8 @@ window.bookSeat=async()=>{
  if(!$("bname").value.trim()||!$("bphone").value.trim()||!$("bfrom").value.trim()||!$("bto").value.trim()){alert("सभी जानकारी भरें");return;}
  const requested=Number($("bseats").value);
  if(requested<1||requested>Number(selectedVehicle.seats)){alert("उपलब्ध सीटों की संख्या सही नहीं है");return;}
- const data={uid:user.uid,ownerUid:selectedVehicle.uid,ownerId:selectedVehicle.id,vehicle:selectedVehicle.vehicle,vehicleNumber:selectedVehicle.number,name:$("bname").value.trim(),phone:$("bphone").value.trim(),from:$("bfrom").value.trim(),to:$("bto").value.trim(),date:$("bdate").value,seats:requested,status:"pending",createdAt:serverTimestamp()};
- try{await addDoc(collection(db,"bookings"),data);alert("बुकिंग अनुरोध भेज दिया गया है");selectedVehicle=null;$("selectedRide").textContent="अभी कोई गाड़ी चुनी नहीं गई है।";show("myBookings");loadMyBookings();}
+ const data={uid:user.uid,ownerUid:selectedVehicle.uid,ownerId:selectedVehicle.id,vehicle:selectedVehicle.vehicle,vehicleNumber:selectedVehicle.number||"",name:$("bname").value.trim(),phone:$("bphone").value.trim(),from:$("bfrom").value.trim(),to:$("bto").value.trim(),date:$("bdate").value,seats:requested,status:"pending",createdAt:serverTimestamp()};
+ try{await addDoc(collection(db,"bookings"),data);alert("बुकिंग अनुरोध भेज दिया गया है। मालिक के स्वीकार करने पर सीटें घटेंगी।");selectedVehicle=null;$("selectedRide").textContent="अभी कोई गाड़ी चुनी नहीं गई है।";$("bseats").querySelectorAll("option").forEach(opt=>opt.disabled=false);show("myBookings");loadMyBookings();}
  catch(e){alert("बुकिंग सेव नहीं हुई: "+e.message);}
 };
 
@@ -239,15 +251,52 @@ window.loadOwnerBookings=async()=>{
  try{
   const snap=await getDocs(query(collection(db,"bookings"),where("ownerUid","==",user.uid)));
   if(snap.empty){$("ownerBookingList").textContent="अभी आपकी गाड़ी की कोई बुकिंग नहीं है।";return;}
-  $("ownerBookingList").innerHTML=snap.docs.map(d=>{const b=d.data();return `<div class="item"><b>${escapeHtml(b.name)}</b><p>${escapeHtml(b.from)} से ${escapeHtml(b.to)} | ${b.seats} सीट</p><p>गाड़ी: ${escapeHtml(b.vehicle)} (${escapeHtml(b.vehicleNumber)})</p><p>मोबाइल: ${escapeHtml(b.phone)}</p><p class="status">स्थिति: ${escapeHtml(b.status||"pending")}</p>${b.status==="pending"?`<div class="actions"><button onclick="setBookingStatus('${d.id}','accepted')">Accept</button><button class="danger" onclick="setBookingStatus('${d.id}','cancelled')">Cancel</button></div>`:""}</div>`;}).join("");
+  $("ownerBookingList").innerHTML=snap.docs.map(d=>{const b=d.data();return `<div class="item"><b>${escapeHtml(b.name)}</b><p>${escapeHtml(b.from)} से ${escapeHtml(b.to)} | ${b.seats} सीट</p><p>गाड़ी: ${escapeHtml(b.vehicle)} (${escapeHtml(b.vehicleNumber)})</p><p>मोबाइल: ${escapeHtml(b.phone)}</p><p class="status">स्थिति: ${escapeHtml(b.status||"pending")}</p>${b.status==="pending"?`<div class="actions"><button onclick="setBookingStatus('${d.id}','accepted')">Accept</button><button class="danger" onclick="setBookingStatus('${d.id}','cancelled')">Cancel</button></div>`:b.status==="accepted"?`<div class="actions"><button class="danger" onclick="setBookingStatus('${d.id}','cancelled')">Cancel</button></div>`:""}</div>`;}).join("");
  }catch(e){$("ownerBookingList").textContent="बुकिंग नहीं खुल सकीं: "+e.message;}
 };
-window.setBookingStatus=async(id,status)=>{
+
+window.setBookingStatus=async(id,newStatus)=>{
  const user=currentUser();if(!user)return;
- if(!confirm(status==="accepted"?"क्या आप यह बुकिंग स्वीकार करना चाहते हैं?":"क्या आप यह बुकिंग रद्द करना चाहते हैं?"))return;
- try{await updateDoc(doc(db,"bookings",id),{status:status,statusBy:user.uid,updatedAt:serverTimestamp()});alert("बुकिंग की स्थिति अपडेट हो गई");loadOwnerBookings();}
- catch(e){alert("स्थिति अपडेट नहीं हुई: "+e.message);}
+ const confirmText=newStatus==="accepted"?"क्या आप यह बुकिंग स्वीकार करना चाहते हैं? खाली सीटें घटेंगी।":"क्या आप यह बुकिंग रद्द करना चाहते हैं?";
+ if(!confirm(confirmText))return;
+ const bookingRef=doc(db,"bookings",id);
+ try{
+  await runTransaction(db,async(transaction)=>{
+   const bookingSnap=await transaction.get(bookingRef);
+   if(!bookingSnap.exists())throw new Error("बुकिंग नहीं मिली");
+   const booking=bookingSnap.data();
+   if(booking.ownerUid!==user.uid)throw new Error("यह बुकिंग आपके खाते की नहीं है");
+   const oldStatus=booking.status||"pending";
+   if(oldStatus===newStatus)throw new Error("बुकिंग पहले से इसी स्थिति में है");
+   if(oldStatus==="cancelled")throw new Error("रद्द बुकिंग को दोबारा बदला नहीं जा सकता");
+   if(newStatus==="accepted"){
+    if(oldStatus!=="pending")throw new Error("यह बुकिंग स्वीकार नहीं की जा सकती");
+    if(!booking.ownerId)throw new Error("इस पुरानी बुकिंग में गाड़ी की जानकारी नहीं है");
+    const ownerRef=doc(db,"owners",booking.ownerId);
+    const ownerSnap=await transaction.get(ownerRef);
+    if(!ownerSnap.exists())throw new Error("गाड़ी की जानकारी नहीं मिली");
+    const available=Number(ownerSnap.data().seats||0);
+    const requested=Number(booking.seats||0);
+    if(requested<1||available<requested)throw new Error("इतनी खाली सीटें उपलब्ध नहीं हैं");
+    transaction.update(ownerRef,{seats:available-requested});
+   }else if(newStatus==="cancelled"&&oldStatus==="accepted"){
+    if(!booking.ownerId)throw new Error("इस बुकिंग में गाड़ी की जानकारी नहीं है");
+    const ownerRef=doc(db,"owners",booking.ownerId);
+    const ownerSnap=await transaction.get(ownerRef);
+    if(!ownerSnap.exists())throw new Error("गाड़ी की जानकारी नहीं मिली");
+    const available=Number(ownerSnap.data().seats||0);
+    const requested=Number(booking.seats||0);
+    transaction.update(ownerRef,{seats:available+requested});
+   }else if(newStatus!=="cancelled"){
+    throw new Error("यह स्थिति मान्य नहीं है");
+   }
+   transaction.update(bookingRef,{status:newStatus,statusBy:user.uid,updatedAt:serverTimestamp()});
+  });
+  alert(newStatus==="accepted"?"बुकिंग स्वीकार हुई और खाली सीटें घट गईं।":"बुकिंग रद्द हुई। यदि पहले स्वीकार थी तो सीटें वापस जुड़ गईं।");
+  await loadOwnerBookings();
+ }catch(e){alert("बुकिंग अपडेट नहीं हुई: "+e.message);}
 };
+
 window.loadMyBookings=async()=>{
  const user=currentUser();if(!user)return;
  $("myBookingList").textContent="आपकी बुकिंग लोड हो रही हैं...";
